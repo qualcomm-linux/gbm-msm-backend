@@ -46,4 +46,16 @@ install_data(
     install_dir: sysconfdir + '/gbm',
 )
 
-install_headers('gbm_msm.h')
+install_headers(
+    'gbm_msm.h',
+    subdir : 'gbm-msm',
+)
+
+# Adds -I${includedir}/gbm-msm so <gbm_msm.h> resolves.
+pkg = import('pkgconfig')
+pkg.generate(
+    name : 'gbm-msm',
+    description : 'Qualcomm MSM GBM backend headers',
+    subdirs : 'gbm-msm',
+    requires : [gbm, dep_libdrm],
+)

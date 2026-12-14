@@ -19,7 +19,8 @@ gbm = dependency('gbm', version : ['>=21.2'])
 dep_libxml2 = dependency('libxml-2.0')
 
 gbmbackendspath = gbm.get_variable('gbmbackendspath')
-sysconfdir = get_option('sysconfdir')
+# Absolute path, so the runtime XML lookup matches where it is installed.
+sysconfdir = get_option('prefix') / get_option('sysconfdir')
 
 c_args = ['-DSYSCONFDIR="' + sysconfdir + '"']
 subdir('src')
