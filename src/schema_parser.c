@@ -99,18 +99,29 @@ const char* find_format_name(uint32_t format_enum)
 void parse_meta(xmlNode *node, struct meta_info *meta)
 {
    xmlNode *cur_node = NULL;
+   xmlChar *content = NULL;
    for (cur_node = node->children; cur_node; cur_node = cur_node->next) {
       if (cur_node->type == XML_ELEMENT_NODE) {
          if (strcmp((char *)cur_node->name, "block_width") == 0) {
-            meta->block_width = atoi((char *)xmlNodeGetContent(cur_node));
+            content = xmlNodeGetContent(cur_node);
+            meta->block_width = atoi((char *)content);
+            xmlFree(content);
          } else if (strcmp((char *)cur_node->name, "block_height") == 0) {
-            meta->block_height = atoi((char *)xmlNodeGetContent(cur_node));
+            content = xmlNodeGetContent(cur_node);
+            meta->block_height = atoi((char *)content);
+            xmlFree(content);
          } else if (strcmp((char *)cur_node->name, "pitch_align") == 0) {
-            meta->pitch_align = atoi((char *)xmlNodeGetContent(cur_node));
+            content = xmlNodeGetContent(cur_node);
+            meta->pitch_align = atoi((char *)content);
+            xmlFree(content);
          } else if (strcmp((char *)cur_node->name, "height_align") == 0) {
-            meta->height_align = atoi((char *)xmlNodeGetContent(cur_node));
+            content = xmlNodeGetContent(cur_node);
+            meta->height_align = atoi((char *)content);
+            xmlFree(content);
          } else if (strcmp((char *)cur_node->name, "size_align") == 0) {
-            meta->size_align = atoi((char *)xmlNodeGetContent(cur_node));
+            content = xmlNodeGetContent(cur_node);
+            meta->size_align = atoi((char *)content);
+            xmlFree(content);
          }
       }
    }
@@ -119,16 +130,23 @@ void parse_meta(xmlNode *node, struct meta_info *meta)
 void parse_plane(xmlNode *node, struct plane_info *plane)
 {
    xmlNode *cur_node = NULL;
+   xmlChar *content = NULL;
    plane->meta_info = NULL;
 
    for (cur_node = node->children; cur_node; cur_node = cur_node->next) {
       if (cur_node->type == XML_ELEMENT_NODE) {
          if (strcmp((char *)cur_node->name, "plane_name") == 0) {
-            strlcpy(plane->plane_name, (char *)xmlNodeGetContent(cur_node), sizeof(plane->plane_name));
+            content = xmlNodeGetContent(cur_node);
+            strlcpy(plane->plane_name, (char *)content, sizeof(plane->plane_name));
+            xmlFree(content);
          } else if (strcmp((char *)cur_node->name, "pitch_align") == 0) {
-            plane->pitch_align = atoi((char *)xmlNodeGetContent(cur_node));
+            content = xmlNodeGetContent(cur_node);
+            plane->pitch_align = atoi((char *)content);
+            xmlFree(content);
          } else if (strcmp((char *)cur_node->name, "height_align") == 0) {
-            plane->height_align = atoi((char *)xmlNodeGetContent(cur_node));
+            content = xmlNodeGetContent(cur_node);
+            plane->height_align = atoi((char *)content);
+            xmlFree(content);
          } else if (strcmp((char *)cur_node->name, "meta_info") == 0) {
             plane->meta_info = calloc(1, sizeof(struct meta_info));
             parse_meta(cur_node, plane->meta_info);
@@ -139,21 +157,28 @@ void parse_plane(xmlNode *node, struct plane_info *plane)
 
 void parse_format(xmlNode *node, struct format_info *format) {
     xmlNode *cur_node = NULL;
+    xmlChar *content = NULL;
     format->plane_count = 0;
     format->planes = NULL;
 
     for (cur_node = node->children; cur_node; cur_node = cur_node->next) {
         if (cur_node->type == XML_ELEMENT_NODE) {
             if (strcmp((char *)cur_node->name, "format_name") == 0) {
-                strlcpy(format->format_name, (char *)xmlNodeGetContent(cur_node), sizeof(format->format_name));
+                content = xmlNodeGetContent(cur_node);
+                strlcpy(format->format_name, (char *)content, sizeof(format->format_name));
+                xmlFree(content);
             } else if (strcmp((char *)cur_node->name, "constraints") == 0) {
                 for (xmlNode *constraint_node = cur_node->children; constraint_node;
 		     constraint_node = constraint_node->next) {
                     if (constraint_node->type == XML_ELEMENT_NODE) {
                         if (strcmp((char *)constraint_node->name, "size_align") == 0) {
-                            format->size_align = atoi((char *)xmlNodeGetContent(constraint_node));
+                            content = xmlNodeGetContent(constraint_node);
+                            format->size_align = atoi((char *)content);
+                            xmlFree(content);
                         } else if (strcmp((char *)constraint_node->name, "bpp") == 0) {
-                            format->bpp = atoi((char *)xmlNodeGetContent(constraint_node));
+                            content = xmlNodeGetContent(constraint_node);
+                            format->bpp = atoi((char *)content);
+                            xmlFree(content);
                         } else if (strcmp((char *)constraint_node->name, "planes") == 0) {
                             for (xmlNode *plane_node = constraint_node->children; plane_node;
 			         plane_node = plane_node->next) {
