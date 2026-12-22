@@ -602,6 +602,7 @@ gbm_msm_destroy(struct gbm_device *gbm)
    if(msm_dev == NULL)
       return;
    free_gem_handle_map(msm_dev);
+   cleanup_xml_schema();
    free(msm_dev);
    msm_dev = NULL;
 }
@@ -789,7 +790,10 @@ msm_device_create(int fd, uint32_t gbm_backend_version)
    if (!msm)
       return NULL;
 
-   init_xml_schema();
+   if (init_xml_schema() != 0) {
+      free(msm);
+      return NULL;
+   }
 
    msm->base.v0.fd = fd;
    msm->base.v0.backend_version = gbm_backend_version;
@@ -833,4 +837,3 @@ const struct gbm_backend *gbmint_get_backend(const struct gbm_core *gbm_core) {
    gbm_core_ = gbm_core;
    return &gbm_msm_backend;
 }
-
