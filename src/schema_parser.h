@@ -39,7 +39,8 @@ struct format_info {
     uint32_t bpp;
 };
 
-void init_xml_schema(void);
+int init_xml_schema(void);
+void cleanup_xml_schema(void);
 void parse_meta(xmlNode *node, struct meta_info *meta);
 void parse_plane(xmlNode *node, struct plane_info *plane);
 void parse_format(xmlNode *node, struct format_info *format);
@@ -48,4 +49,3 @@ struct format_info* get_format_info(const char *format_name);
 const char* find_format_name(uint32_t format_enum);
 
 #endif // SCHEMA_PARSER_H
-

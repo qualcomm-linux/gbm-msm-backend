@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <pthread.h>
 #include <libxml/parser.h>
 #include <libxml/tree.h>
 #include "schema_parser.h"
@@ -13,6 +14,10 @@
 
 int format_count = 0;
 struct format_info *formats = NULL;
+
+/* The parsed schema is shared by all GBM devices in this process. */
+static unsigned int schema_refcount = 0;
+static pthread_mutex_t schema_lock = PTHREAD_MUTEX_INITIALIZER;
 
 struct format_string_enum format_map[] = {
    {"ARGB_8888", GBM_FORMAT_ARGB8888},
@@ -203,12 +208,55 @@ struct format_info* parse_xml(const char *filename)
    return formats;
 }
 
-void init_xml_schema(void)
+static void free_xml_schema(void)
 {
-   char filename[256];
-   // @todo: decide the filename to be parsed based on the SoC variant
-   snprintf(filename, sizeof(filename), "%s/gbm/default_fmt_alignment.xml", SYSCONFDIR);
-   formats = parse_xml(filename);
+   for (int i = 0; i < format_count; i++) {
+      for (uint32_t p = 0; p < formats[i].plane_count; p++)
+         free(formats[i].planes[p].meta_info);
+      free(formats[i].planes);
+   }
+
+   free(formats);
+   formats = NULL;
+   format_count = 0;
+}
+
+int init_xml_schema(void)
+{
+   int ret = 0;
+
+   pthread_mutex_lock(&schema_lock);
+
+   if (schema_refcount == 0) {
+      char filename[256];
+      struct format_info *parsed_formats;
+
+      // @todo: decide the filename to be parsed based on the SoC variant
+      snprintf(filename, sizeof(filename), "%s/gbm/default_fmt_alignment.xml", SYSCONFDIR);
+      parsed_formats = parse_xml(filename);
+      if (!parsed_formats) {
+         ret = -1;
+         goto out;
+      }
+
+      formats = parsed_formats;
+   }
+
+   schema_refcount++;
+
+out:
+   pthread_mutex_unlock(&schema_lock);
+   return ret;
+}
+
+void cleanup_xml_schema(void)
+{
+   pthread_mutex_lock(&schema_lock);
+
+   if (schema_refcount > 0 && --schema_refcount == 0)
+      free_xml_schema();
+
+   pthread_mutex_unlock(&schema_lock);
 }
 
 struct format_info* get_format_info(const char *format_name) {
@@ -220,4 +268,3 @@ struct format_info* get_format_info(const char *format_name) {
    }
    return info;
 }
-
